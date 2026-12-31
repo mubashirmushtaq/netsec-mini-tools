@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "netsec-mini-tools"
+version = "0.1.0"
+description = "Small dependency-free networking and security utilities: subnet, RTSP URL builder, DNS, TLS, headers, hash-id"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Mubashir Mushtaq" }]
+keywords = ["networking", "security", "rtsp", "hikvision", "dahua", "subnet", "tls"]
+classifiers = [
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Security",
+  "Topic :: System :: Networking",
+]
+
+[project.scripts]
+netsec-tools = "netsec_tools.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/mubashirmushtaq/netsec-mini-tools"
+
+[tool.setuptools]
+packages = ["netsec_tools"]
