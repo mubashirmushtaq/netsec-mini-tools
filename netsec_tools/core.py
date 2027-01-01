@@ -8,16 +8,27 @@ from urllib.parse import quote
 
 def subnet_info(cidr: str) -> dict:
     net = ipaddress.ip_network(cidr, strict=False)
-    hosts = list(net.hosts())
+    # Match ipaddress.hosts() without enumerating the address space.
+    # Point-to-point networks and single-address networks include all addresses.
+    if net.num_addresses == 1:
+        # Preserve the scope identifier on a single IPv6 address, if present.
+        first_host = last_host = net.network_address
+        usable_hosts = 1
+    else:
+        first_offset = 0 if net.num_addresses == 2 else 1
+        last_offset = -2 if net.version == 4 and net.num_addresses > 2 else -1
+        first_host = net[first_offset]
+        last_host = net[last_offset]
+        usable_hosts = net.num_addresses - first_offset + last_offset + 1
     return {
         "network": str(net.network_address),
         "broadcast": str(net.broadcast_address) if net.version == 4 else None,
         "netmask": str(net.netmask),
         "prefix": net.prefixlen,
         "total_addresses": net.num_addresses,
-        "usable_hosts": len(hosts) if net.num_addresses <= 65536 else net.num_addresses - 2,
-        "first_host": str(hosts[0]) if hosts else None,
-        "last_host": str(hosts[-1]) if hosts else None,
+        "usable_hosts": usable_hosts,
+        "first_host": str(first_host),
+        "last_host": str(last_host),
         "is_private": net.is_private,
     }
 
